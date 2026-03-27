@@ -1,65 +1,222 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+type Role = "admin" | "user" | null;
 
 export default function Home() {
+ const router = useRouter(); 
+const [username, setUsername] = useState("");
+const [password, setPassword] = useState("");
+const [role, setRole] = useState<Role>(null);
+const [message, setMessage] = useState("");
+const [showCreateUser, setShowCreateUser] = useState(false);
+const [newUsername, setNewUsername] = useState("");
+const [newPassword, setNewPassword] = useState("");
+const [users, setUsers] = useState<{ username: string; password: string }[]>([]);
+
+  const handleLogin = () => {
+  if (username === "andres.tenjo" && password === "Juank2715") {
+    
+sessionStorage.setItem("userRole", "admin");
+setRole("admin");
+setMessage("Ingreso correcto como administrador.");
+
+router.push("/crear-usuario");
+
+return;
+  }
+
+  const foundUser = users.find(
+    (u) => u.username === username && u.password === password
+  );
+
+  if (foundUser) {
+setRole("user");
+router.push("/dashboard");
+return;
+  }
+
+  setRole(null);
+  setMessage("Usuario o contraseña incorrectos.");
+};
+
+  const handleLogout = () => {
+  setUsername("");
+  setPassword("");
+  setRole(null);
+  setMessage("");
+  setShowCreateUser(false);
+  setNewUsername("");
+  setNewPassword("");
+};
+
+const handleEnterMainPage = () => {
+  router.push("/dashboard");
+};
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-lg p-8">
+        <h1 className="text-2xl font-semibold text-slate-800 text-center">
+          Dashboard de Seguimiento Contractual
+        </h1>
+
+        <p className="text-sm text-slate-500 text-center mt-2">
+          Creador: Andrés Tenjo
+        </p>
+
+        {role === null && (
+          <div className="mt-8 space-y-4">
+            <div>
+              <label className="block text-sm text-slate-700 mb-1">
+                Usuario
+              </label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full rounded-xl border border-slate-400 px-4 py-3 text-slate-800 placeholder-slate-500 outline-none focus:border-slate-600"
+                placeholder="Ingresa tu usuario"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-slate-700 mb-1">
+                Contraseña
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-slate-400 px-4 py-3 text-slate-800 placeholder-slate-500 outline-none focus:border-slate-600"
+                placeholder="Ingresa tu contraseña"
+              />
+            </div>
+
+            <button
+              onClick={handleLogin}
+              className="w-full rounded-xl bg-slate-800 text-white py-3 font-medium hover:bg-slate-700 transition"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Confirmar
+            </button>
+          </div>
+        )}
+
+        {role === "admin" && (
+          <div className="mt-8 space-y-4">
+            <div className="rounded-xl bg-slate-100 p-4 text-sm text-slate-700">
+              Has ingresado como administrador.
+            </div>
+
+{showCreateUser && (
+  <div className="mt-4 rounded-xl border border-slate-300 p-4 space-y-3">
+    <p className="text-sm text-slate-700 font-medium">
+      Crear nuevo usuario
+    </p>
+
+<input
+  type="text"
+  placeholder="Nuevo usuario"
+  value={newUsername}
+  onChange={(e) => setNewUsername(e.target.value)}
+  className="w-full rounded-xl border border-slate-400 px-4 py-2 text-slate-800"
+/>
+
+<input
+  type="password"
+  placeholder="Contraseña"
+  value={newPassword}
+  onChange={(e) => setNewPassword(e.target.value)}
+  className="w-full rounded-xl border border-slate-400 px-4 py-2 text-slate-800"
+/>
+
+<button
+  onClick={() => {
+    const exists = users.some((u) => u.username === newUsername);
+
+    if (exists) {
+      alert("Ese usuario ya existe");
+      return;
+    }
+
+    if (!newUsername || !newPassword) {
+      alert("Debes completar usuario y contraseña");
+      return;
+    }
+
+    setUsers([...users, { username: newUsername, password: newPassword }]);
+
+    alert("Usuario y contraseña creados correctamente");
+
+    setNewUsername("");
+    setNewPassword("");
+  }}
+  className="w-full rounded-xl bg-slate-800 text-white py-2 hover:bg-slate-700"
+>
+  Guardar usuario
+</button>
+
+<button
+  onClick={() => setShowCreateUser(false)}
+  className="w-full rounded-xl bg-slate-200 text-slate-800 py-2 hover:bg-slate-300"
+>
+  Cerrar formulario
+</button>
+
+  </div>
+)}
+
+            <button
+              onClick={handleEnterMainPage}
+              className="w-full rounded-xl bg-slate-800 text-white py-3 font-medium hover:bg-slate-700 transition"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              Ingresar a la página principal
+            </button>
+
+            <button
+  onClick={() => setShowCreateUser(true)}
+  className="w-full rounded-xl bg-slate-200 text-slate-800 py-3 font-medium hover:bg-slate-300 transition"
+>
+  Agregar usuario
+</button>
+
+            <button
+              onClick={handleLogout}
+              className="w-full rounded-xl bg-red-600 text-white py-3 font-medium hover:bg-red-500 transition"
+            >
+              Salir
+            </button>
+          </div>
+        )}
+
+        {role === "user" && (
+          <div className="mt-8 space-y-4">
+            <div className="rounded-xl bg-slate-100 p-4 text-sm text-slate-700">
+              Has ingresado como usuario regular.
+            </div>
+
+            <button
+              onClick={handleEnterMainPage}
+              className="w-full rounded-xl bg-slate-800 text-white py-3 font-medium hover:bg-slate-700 transition"
+            >
+              Ir a la página principal
+            </button>
+
+            <button
+              onClick={handleLogout}
+              className="w-full rounded-xl bg-red-600 text-white py-3 font-medium hover:bg-red-500 transition"
+            >
+              Salir
+            </button>
+          </div>
+        )}
+
+        {message && (
+          <p className="mt-6 text-center text-sm text-slate-600">{message}</p>
+        )}
+      </div>
+    </main>
   );
 }
